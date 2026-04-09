@@ -1,0 +1,52 @@
+services:
+  # 前端服务
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    image: courser/frontend:latest
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - courser-network
+    restart: always
+    environment:
+      - VITE_API_BASE=http://backend:4000
+
+  # 后端服务
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    image: courser/backend:latest
+    ports:
+      - "4000:4000"
+    volumes:
+      - courser-uploads:/app/uploads
+    networks:
+      - courser-network
+    restart: always
+    environment:
+      - PORT=4000
+      - JWT_SECRET=your-secret-key-change-me-in-production
+      - UPLOAD_DIR=/app/uploads
+      - CORS_ORIGIN=http://localhost,http://192.168.1.0/24
+      - GEMINI_API_KEY=your-gemini-key-change-me-in-production
+      # PostgreSQL 连接配置（使用宿主机网络连接 Docker 中的 PostgreSQL）
+      - PG_HOST=host.docker.internal
+      - PG_PORT=5432
+      - PG_USER=file_review_user
+      - PG_PASSWORD=file_review_password
+      - PG_DATABASE=toolport_db
+
+# 网络配置
+networks:
+  courser-network:
+    driver: bridge
+
+# 卷配置
+volumes:
+  courser-uploads:
+    driver: local

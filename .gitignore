@@ -30,3 +30,10 @@ server/data/
 
 # Uploaded files
 server/uploads/
+
+# Windows reserved
+nul
+
+# AI assistant directories
+.claude/
+.workbuddy/
